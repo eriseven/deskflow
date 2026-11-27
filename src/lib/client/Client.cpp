@@ -106,6 +106,9 @@ void Client::connect(size_t addressIndex)
     // has changed (which can happen frequently if this is a laptop
     // being shuttled between various networks).  patch by Brent
     // Priddy.
+    // resolve() can throw. Do not retain the previous hostname's address count
+    // and delay trying the next configured server after a lookup failure.
+    m_resolvedAddressesCount = 0;
     m_resolvedAddressesCount = m_serverAddress.resolve(addressIndex);
 
     // m_serverAddress will be null if the hostname address is not reolved
