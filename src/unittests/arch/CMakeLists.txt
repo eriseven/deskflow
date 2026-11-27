@@ -3,6 +3,12 @@
 
 if(WIN32)
   set(extra_libs version)
+  create_test(
+    NAME WindowsDnsQueryTests
+    DEPENDS arch
+    SOURCE WindowsDnsQueryTests.cpp
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/arch"
+  )
 endif()
 
 create_test(

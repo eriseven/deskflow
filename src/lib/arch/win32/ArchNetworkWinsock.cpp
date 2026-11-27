@@ -12,6 +12,7 @@
 #include "arch/IArchMultithread.h"
 #include "arch/win32/ArchMultithreadWindows.h"
 #include "arch/win32/XArchWindows.h"
+#include "arch/win32/windows_dns_query.h"
 #include "base/Log.h"
 
 #include <malloc.h>
@@ -679,6 +680,25 @@ std::vector<ArchNetAddress> ArchNetworkWinsock::nameToAddr(const std::string &na
 
   std::scoped_lock lock{m_mutex};
   if ((ret = getaddrinfo(name.c_str(), nullptr, &hints, &pResult)) != 0) {
+    LOG_DEBUG("getaddrinfo failed for '%s': Winsock error %d", name.c_str(), ret);
+    const auto fallback = deskflow::arch::queryLocalIPv4(name, ret);
+    if (fallback.attempted) {
+      LOG_DEBUG(
+          "DNS API fallback for '%s': status %ld, %zu IPv4 address(es)", name.c_str(), fallback.status,
+          fallback.addresses.size()
+      );
+    }
+    for (const auto ip : fallback.addresses) {
+      auto pAddress = ArchNetAddressImpl::alloc(sizeof(sockaddr_in));
+      auto pSocketAddress = TYPED_ADDR(sockaddr_in, pAddress);
+      *pSocketAddress = {};
+      pSocketAddress->sin_family = AF_INET;
+      pSocketAddress->sin_addr.s_addr = ip;
+      addresses.push_back(pAddress);
+    }
+    if (!addresses.empty()) {
+      return addresses;
+    }
     throwNameError(ret);
   }
 

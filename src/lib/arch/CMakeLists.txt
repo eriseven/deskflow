@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: (C) 2026 Deskflow Developers
 # SPDX-FileCopyrightText: (C) 2024 - 2025 Chris Rizzitello <sithlord48@gmail.com>
 # SPDX-FileCopyrightText: (C) 2012 - 2024 Symless Ltd
 # SPDX-FileCopyrightText: (C) 2009 - 2012 Nick Bolton
@@ -16,6 +17,8 @@ if(WIN32)
     win32/ArchMultithreadWindows.h
     win32/ArchNetworkWinsock.cpp
     win32/ArchNetworkWinsock.h
+    win32/windows_dns_query.cpp
+    win32/windows_dns_query.h
     win32/XArchWindows.cpp
     win32/XArchWindows.h
   )
@@ -44,3 +47,7 @@ add_library(arch STATIC ${PLATFORM_CODE}
 )
 
 target_link_libraries (arch PUBLIC common)
+
+if(WIN32)
+  target_link_libraries(arch PRIVATE dnsapi)
+endif()
